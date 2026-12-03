@@ -1,0 +1,1674 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SHIFO MINER</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://sad.adsgram.ai/js/sad.min.js"></script>
+  <style>
+    :root {
+      --bg-dark: #070514;
+      --bg-grad: radial-gradient(circle at 50% 0%, #24104e 0%, #100826 48%, #070514 100%);
+      --card: rgba(20, 13, 46, 0.88);
+      --card-border: rgba(255, 255, 255, 0.09);
+      --pink: #ff2e93;
+      --purple: #7b42f6;
+      --cyan: #24d2fe;
+      --gold: #f5b418;
+      --text: #ffffff;
+      --muted: #9e94be;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background: var(--bg-grad);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 14px 14px 96px;
+      overflow-x: hidden;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      gap: 8px;
+    }
+
+    .user-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .user-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--gold), #e67e00);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      color: #120924;
+      font-size: 16px;
+      border: 2px solid rgba(255, 213, 79, 0.7);
+      flex-shrink: 0;
+      text-transform: uppercase;
+    }
+
+    .user-name {
+      font-size: 14px;
+      font-weight: 800;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 170px;
+    }
+
+    .user-meta {
+      font-size: 10px;
+      color: var(--muted);
+      letter-spacing: 0.4px;
+      margin-top: 2px;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .bal-chip {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #ffd54f;
+      white-space: nowrap;
+    }
+
+    .lang-toggle {
+      background: rgba(123, 66, 246, 0.25);
+      border: 1px solid rgba(255, 46, 147, 0.45);
+      color: #fff;
+      border-radius: 10px;
+      padding: 6px 9px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .center-hero {
+      text-align: center;
+      padding: 8px 0 12px;
+    }
+
+    .shifo-orb {
+      width: 158px;
+      height: 158px;
+      margin: 0 auto 10px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 25%, rgba(255, 215, 100, 0.28), rgba(12, 8, 28, 0.95) 72%);
+      border: 3px solid var(--gold);
+      box-shadow: 0 0 35px rgba(245, 180, 24, 0.35), inset 0 0 22px rgba(123, 66, 246, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .brand-label {
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      color: var(--gold);
+    }
+
+    .storage-card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 16px 14px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    .storage-sub {
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 1px;
+      font-weight: 700;
+    }
+
+    .storage-num {
+      font-size: 32px;
+      font-weight: 900;
+      color: var(--gold);
+      margin: 4px 0 2px;
+    }
+
+    .storage-unit {
+      font-size: 12px;
+      font-weight: 800;
+      color: #d6c8ff;
+    }
+
+    .prog-panel {
+      background: rgba(8, 5, 20, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-top: 12px;
+    }
+
+    .prog-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      margin-bottom: 7px;
+      gap: 6px;
+    }
+
+    .prog-status-ok {
+      color: #5cf2a8;
+      font-weight: 700;
+    }
+
+    .prog-status-full {
+      color: #ff6eb4;
+      font-weight: 700;
+    }
+
+    .prog-track {
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+    }
+
+    .prog-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--cyan), var(--purple), var(--pink));
+      transition: width 0.35s ease;
+    }
+
+    .mini-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .mini-box {
+      background: rgba(12, 8, 28, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 11px 12px;
+      text-align: start;
+    }
+
+    .mini-k {
+      font-size: 10px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .mini-v {
+      font-size: 14px;
+      font-weight: 900;
+      color: #fff;
+      margin-top: 3px;
+    }
+
+    .btn-primary-grad {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 15px 14px;
+      font-size: 13px;
+      font-weight: 900;
+      color: #fff;
+      cursor: pointer;
+      background: linear-gradient(90deg, var(--cyan), var(--purple), var(--pink));
+      box-shadow: 0 8px 24px rgba(255, 46, 147, 0.28);
+      margin-bottom: 10px;
+    }
+
+    .btn-gold-grad {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 14px;
+      font-size: 13px;
+      font-weight: 900;
+      color: #160c29;
+      cursor: pointer;
+      background: linear-gradient(90deg, #ffd54f, #f59f00);
+      margin-top: 10px;
+    }
+
+    .btn-dark {
+      width: 100%;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(17, 10, 38, 0.9);
+      color: #fff;
+      border-radius: 12px;
+      padding: 11px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    .btn-mini-ok {
+      border: none;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 10px;
+      font-weight: 900;
+      background: #22c55e;
+      color: #07140c;
+      cursor: pointer;
+    }
+
+    .btn-mini-bad {
+      border: none;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 10px;
+      font-weight: 900;
+      background: #ef4444;
+      color: #fff;
+      cursor: pointer;
+    }
+
+    .page {
+      display: none;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    .section-title {
+      font-size: 18px;
+      font-weight: 900;
+      margin-bottom: 10px;
+      color: #fff;
+    }
+
+    .sub-heading {
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.8px;
+      color: var(--gold);
+      margin: 14px 0 8px;
+      text-transform: uppercase;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .banner-pink {
+      background: linear-gradient(125deg, #27d3fe 0%, #b347ea 52%, #ff3385 100%);
+      border-radius: 18px;
+      padding: 16px;
+      color: #fff;
+      margin-bottom: 12px;
+    }
+
+    .banner-gold {
+      background: linear-gradient(125deg, #ffe066 0%, #f59f00 100%);
+      border-radius: 18px;
+      padding: 16px;
+      color: #170d29;
+      margin-bottom: 12px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .input-field {
+      width: 100%;
+      background: rgba(8, 5, 20, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 12px;
+      padding: 12px;
+      color: #fff;
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+
+    .ach-card {
+      background: rgba(14, 9, 34, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 16px;
+      padding: 13px;
+      margin-bottom: 10px;
+    }
+
+    .ach-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .ach-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .ach-medal {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      flex-shrink: 0;
+      color: #b9afc9;
+    }
+
+    .ach-title {
+      font-size: 14px;
+      font-weight: 900;
+      color: #fff;
+    }
+
+    .ach-desc {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+      line-height: 1.35;
+    }
+
+    .ach-btn {
+      background: linear-gradient(90deg, #ffd54f, #f59f00);
+      color: #170d29;
+      border: none;
+      border-radius: 10px;
+      padding: 8px 13px;
+      font-size: 11px;
+      font-weight: 900;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .ach-bar-bg {
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      margin-top: 11px;
+      overflow: hidden;
+    }
+
+    .ach-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #ff9f1c, #ffd54f);
+      transition: width 0.3s ease;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(11, 7, 26, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 6px 4px;
+      z-index: 50;
+    }
+
+    .bottom-nav.has-admin {
+      grid-template-columns: repeat(6, 1fr);
+    }
+
+    .nav-item {
+      background: none;
+      border: none;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 6px 2px;
+      border-radius: 14px;
+      font-size: 10px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .nav-item.active {
+      background: linear-gradient(135deg, var(--purple), var(--pink));
+      color: #fff;
+    }
+
+    .toast {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1b0e38;
+      border: 1px solid var(--pink);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 800;
+      display: none;
+      z-index: 200;
+      max-width: 92%;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast"></div>
+
+  <header class="topbar">
+    <div class="user-wrap">
+      <div id="uBadge" class="user-badge">S</div>
+      <div>
+        <div id="uName" class="user-name">SHIFO Miner</div>
+        <div id="uMeta" class="user-meta">SHIFO MINER • DRILL LV <span id="topDrillLv">1</span></div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <div class="bal-chip">💎 <span id="topBal">0.00000</span></div>
+      <button class="lang-toggle" onclick="toggleLang()">EN / AR</button>
+    </div>
+  </header>
+
+  <!-- 1. Mine -->
+  <section id="page-mine" class="page active">
+    <div class="center-hero">
+      <div class="shifo-orb">
+        <svg viewBox="0 0 200 200" width="136" height="136" aria-label="SHIFO Logo">
+          <defs>
+            <linearGradient id="shifoGold" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#ffe58f" />
+              <stop offset="50%" stop-color="#f5b418" />
+              <stop offset="100%" stop-color="#b87300" />
+            </linearGradient>
+          </defs>
+          <path d="M124 44 C82 44, 62 62, 62 80 C62 96, 80 102, 108 106 C132 110, 144 118, 144 132 C144 148, 122 158, 80 158 L64 142 L114 142 C124 142, 128 138, 128 132 C128 125, 118 121, 96 117 C70 112, 48 102, 48 80 C48 54, 76 36, 126 36 Z" fill="url(#shifoGold)" />
+          <ellipse cx="102" cy="100" rx="68" ry="22" transform="rotate(-24 102 100)" fill="none" stroke="url(#shifoGold)" stroke-width="5" />
+          <text x="100" y="182" text-anchor="middle" fill="#f7f4eb" font-size="24" font-weight="900" letter-spacing="2">SHIFO</text>
+        </svg>
+      </div>
+      <div class="brand-label">SHIFO MINER</div>
+    </div>
+
+    <div class="storage-card">
+      <div id="lblStorage" class="storage-sub">MINED IN STORAGE</div>
+      <div id="storageVal" class="storage-num">0.000000</div>
+      <div class="storage-unit">TON</div>
+
+      <div class="prog-panel">
+        <div class="prog-row">
+          <span id="lblCycle">⏱️ Storage (4h)</span>
+          <span id="cycleStatus" class="prog-status-ok">Running in background</span>
+        </div>
+        <div class="prog-track">
+          <div id="progFill" class="prog-fill"></div>
+        </div>
+      </div>
+
+      <div class="mini-grid">
+        <div class="mini-box">
+          <div id="lblSpeed" class="mini-k">SPEED</div>
+          <div class="mini-v">0.000375 / h</div>
+        </div>
+        <div class="mini-box">
+          <div id="lblPerDay" class="mini-k">PER DAY MAX</div>
+          <div class="mini-v">0.009 TON</div>
+        </div>
+      </div>
+    </div>
+
+    <button id="claimBtn" class="btn-primary-grad" onclick="claimMiningWithAd()">
+      📺 WATCH AD & CLAIM MINING (4H)
+    </button>
+  </section>
+
+  <!-- 2. Earn -->
+  <section id="page-earn" class="page">
+    <div id="earnHeading" class="section-title">Earn more TON</div>
+
+    <div class="banner-pink">
+      <div id="adCardTitle" style="font-size:18px; font-weight:900;">Watch & Earn</div>
+      <div id="adCardSub" style="font-size:12px; margin:4px 0 12px; opacity:0.95;">+0.0005 TON per ad</div>
+      <button id="watchAdBtn" class="btn-dark" onclick="watchExtraAd()">▶ Watch ad</button>
+    </div>
+
+    <div class="banner-gold">
+      <div id="boxCardTitle" style="font-size:18px; font-weight:900;">Lucky Box</div>
+      <div id="boxCardSub" style="font-size:12px; margin:4px 0 12px;">Win 0.0002 – 0.0015 TON</div>
+      <button id="boxBtn" class="btn-dark" onclick="openLuckyBox()">🎁 Watch ad & open</button>
+    </div>
+
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+        <div>
+          <div id="dailyTitle" style="font-size:14px; font-weight:800;">📅 Daily reward</div>
+          <div id="dailySub" style="font-size:12px; color:var(--muted); margin-top:2px;">+0.00100 TON every 24h</div>
+        </div>
+        <button id="dailyBtn" class="ach-btn" onclick="claimDailyReward()">CLAIM</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+        <div>
+          <div id="drillTitle" style="font-size:14px; font-weight:800;">🛠️ Drill Upgrade (LV <span id="drillLvTxt">1</span>/10)</div>
+          <div id="drillSub" style="font-size:12px; color:var(--muted); margin-top:2px;">Upgrade drill level for achievements</div>
+        </div>
+        <button id="drillBtn" class="ach-btn" onclick="upgradeDrill()">UPGRADE</button>
+      </div>
+    </div>
+
+    <div id="missionsHeading" class="sub-heading">MISSIONS</div>
+    <div class="card" id="missionsBox">
+      <div id="noMissionsTxt" style="font-size:12px; color:var(--muted);">No missions right now.</div>
+    </div>
+
+    <div id="achHeading" class="sub-heading">ACHIEVEMENTS</div>
+
+    <div id="achList">
+      <div class="ach-card" data-ach="ad_watcher">
+        <div class="ach-top">
+          <div class="ach-left">
+            <div class="ach-medal">🏅</div>
+            <div>
+              <div class="ach-title" id="title-ad_watcher">Ad Watcher</div>
+              <div class="ach-desc" id="desc-ad_watcher">Watch 10 verified ads · +0.0010 TON</div>
+            </div>
+          </div>
+          <button class="ach-btn" id="btn-ad_watcher" onclick="claimAch('ad_watcher')">CLAIM</button>
+        </div>
+        <div class="ach-bar-bg"><div class="ach-bar-fill" id="bar-ad_watcher"></div></div>
+      </div>
+
+      <div class="ach-card" data-ach="signal_hunter">
+        <div class="ach-top">
+          <div class="ach-left">
+            <div class="ach-medal">🏅</div>
+            <div>
+              <div class="ach-title" id="title-signal_hunter">Signal Hunter</div>
+              <div class="ach-desc" id="desc-signal_hunter">Watch 50 verified ads · +0.0040 TON</div>
+            </div>
+          </div>
+          <button class="ach-btn" id="btn-signal_hunter" onclick="claimAch('signal_hunter')">CLAIM</button>
+        </div>
+        <div class="ach-bar-bg"><div class="ach-bar-fill" id="bar-signal_hunter"></div></div>
+      </div>
+
+      <div class="ach-card" data-ach="broadcast_legend">
+        <div class="ach-top">
+          <div class="ach-left">
+            <div class="ach-medal">🏅</div>
+            <div>
+              <div class="ach-title" id="title-broadcast_legend">Broadcast Legend</div>
+              <div class="ach-desc" id="desc-broadcast_legend">Watch 200 verified ads · +0.0120 TON</div>
+            </div>
+          </div>
+          <button class="ach-btn" id="btn-broadcast_legend" onclick="claimAch('broadcast_legend')">CLAIM</button>
+        </div>
+        <div class="ach-bar-bg"><div class="ach-bar-fill" id="bar-broadcast_legend"></div></div>
+      </div>
+
+      <div class="ach-card" data-ach="warming_up">
+        <div class="ach-top">
+          <div class="ach-left">
+            <div class="ach-medal">🏅</div>
+            <div>
+              <div class="ach-title" id="title-warming_up">Warming Up</div>
+              <div class="ach-desc" id="desc-warming_up">Daily reward streak of 3 days · +0.0010 TON</div>
+            </div>
+          </div>
+          <button class="ach-btn" id="btn-warming_up" onclick="claimAch('warming_up')">CLAIM</button>
+        </div>
+        <div class="ach-bar-bg"><div class="ach-bar-fill" id="bar-warming_up"></div></div>
+      </div>
+
+      <div class="ach-card" data-ach="week_warrior">
+        <div class="ach-top">
+          <div class="ach-left">
+            <div class="ach-medal">🏅</div>
+            <div>
+              <div class="ach-title" id="title-week_warrior">Week Warrior</div>
+              <div class="ach-desc" id="desc-week_warrior">Daily reward streak of 7 days · +0.0030 TON</div>
+            </div>
+          </div>
+          <button class="ach-btn" id="btn-week_warrior" onclick="claimAch('week_warrior')">CLAIM</button>
+        </div>
+        <div class="ach-bar-bg"><div class="ach-bar-fill" id="bar-week_warrior"></div></div>
+      </div>
+
+      <div class="ach-card" data-ach="drill_engineer">
+        <div class="ach-top">
+          <div class="ach-left">
+            <div class="ach-medal">🏅</div>
+            <div>
+              <div class="ach-title" id="title-drill_engineer">Drill Engineer</div>
+              <div class="ach-desc" id="desc-drill_engineer">Upgrade your drill to level 5 · +0.0030 TON</div>
+            </div>
+          </div>
+          <button class="ach-btn" id="btn-drill_engineer" onclick="claimAch('drill_engineer')">CLAIM</button>
+        </div>
+        <div class="ach-bar-bg"><div class="ach-bar-fill" id="bar-drill_engineer"></div></div>
+      </div>
+
+      <div class="ach-card" data-ach="core_breaker">
+        <div class="ach-top">
+          <div class="ach-left">
+            <div class="ach-medal">🏅</div>
+            <div>
+              <div class="ach-title" id="title-core_breaker">Core Breaker</div>
+              <div class="ach-desc" id="desc-core_breaker">Upgrade your drill to level 10 · +0.0080 TON</div>
+            </div>
+          </div>
+          <button class="ach-btn" id="btn-core_breaker" onclick="claimAch('core_breaker')">CLAIM</button>
+        </div>
+        <div class="ach-bar-bg"><div class="ach-bar-fill" id="bar-core_breaker"></div></div>
+      </div>
+
+      <div class="ach-card" data-ach="first_recruit">
+        <div class="ach-top">
+          <div class="ach-left">
+            <div class="ach-medal">🏅</div>
+            <div>
+              <div class="ach-title" id="title-first_recruit">First Recruit</div>
+              <div class="ach-desc" id="desc-first_recruit">Invite 1 active friend · +0.0020 TON</div>
+            </div>
+          </div>
+          <button class="ach-btn" id="btn-first_recruit" onclick="claimAch('first_recruit')">CLAIM</button>
+        </div>
+        <div class="ach-bar-bg"><div class="ach-bar-fill" id="bar-first_recruit"></div></div>
+      </div>
+
+      <div class="ach-card" data-ach="fleet_captain">
+        <div class="ach-top">
+          <div class="ach-left">
+            <div class="ach-medal">🏅</div>
+            <div>
+              <div class="ach-title" id="title-fleet_captain">Fleet Captain</div>
+              <div class="ach-desc" id="desc-fleet_captain">Invite 10 active friends · +0.0150 TON</div>
+            </div>
+          </div>
+          <button class="ach-btn" id="btn-fleet_captain" onclick="claimAch('fleet_captain')">CLAIM</button>
+        </div>
+        <div class="ach-bar-bg"><div class="ach-bar-fill" id="bar-fleet_captain"></div></div>
+      </div>
+
+      <div class="ach-card" data-ach="ton_hunter">
+        <div class="ach-top">
+          <div class="ach-left">
+            <div class="ach-medal">🏅</div>
+            <div>
+              <div class="ach-title" id="title-ton_hunter">TON Hunter</div>
+              <div class="ach-desc" id="desc-ton_hunter">Earn 0.1 TON in total · +0.0050 TON</div>
+            </div>
+          </div>
+          <button class="ach-btn" id="btn-ton_hunter" onclick="claimAch('ton_hunter')">CLAIM</button>
+        </div>
+        <div class="ach-bar-bg"><div class="ach-bar-fill" id="bar-ton_hunter"></div></div>
+      </div>
+
+      <div class="ach-card" data-ach="ton_master">
+        <div class="ach-top">
+          <div class="ach-left">
+            <div class="ach-medal">🏅</div>
+            <div>
+              <div class="ach-title" id="title-ton_master">TON Master</div>
+              <div class="ach-desc" id="desc-ton_master">Earn 0.5 TON in total · +0.0200 TON</div>
+            </div>
+          </div>
+          <button class="ach-btn" id="btn-ton_master" onclick="claimAch('ton_master')">CLAIM</button>
+        </div>
+        <div class="ach-bar-bg"><div class="ach-bar-fill" id="bar-ton_master"></div></div>
+      </div>
+
+      <div class="ach-card" data-ach="shifo_tycoon">
+        <div class="ach-top">
+          <div class="ach-left">
+            <div class="ach-medal">👑</div>
+            <div>
+              <div class="ach-title" id="title-shifo_tycoon">SHIFO Tycoon</div>
+              <div class="ach-desc" id="desc-shifo_tycoon">Earn 1.0 TON in total · +0.0500 TON</div>
+            </div>
+          </div>
+          <button class="ach-btn" id="btn-shifo_tycoon" onclick="claimAch('shifo_tycoon')">CLAIM</button>
+        </div>
+        <div class="ach-bar-bg"><div class="ach-bar-fill" id="bar-shifo_tycoon"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Friends -->
+  <section id="page-friends" class="page">
+    <div id="friendsHeading" class="section-title">Invite Friends</div>
+
+    <div class="banner-pink">
+      <div id="refBannerTitle" style="font-size:18px; font-weight:900;">Referral Bonus</div>
+      <div id="refBannerSub" style="font-size:12px; margin:5px 0 12px; opacity:0.95;">
+        Get +0.002 TON for every active friend + 10% of their mining rewards!
+      </div>
+      <button id="copyRefBtn" class="btn-dark" onclick="copyReferralLink()">🔗 Copy Invite Link</button>
+    </div>
+
+    <div class="card">
+      <div style="font-size:12px; color:var(--muted); margin-bottom:6px;" id="refLinkLabel">YOUR REFERRAL LINK</div>
+      <input id="refLinkInput" class="input-field" type="text" readonly value="https://t.me/ShifoMinerBot?start=ref_1001" />
+      <div class="mini-grid">
+        <div class="mini-box">
+          <div id="lblInvited" class="mini-k">ACTIVE FRIENDS</div>
+          <div id="refCountVal" class="mini-v">0</div>
+        </div>
+        <div class="mini-box">
+          <div id="lblRefEarned" class="mini-k">REFERRAL EARNED</div>
+          <div id="refEarnedVal" class="mini-v">0.00000 TON</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="friendsListHeading" class="sub-heading">YOUR TEAM</div>
+    <div id="friendsListBox" class="card">
+      <div id="noFriendsTxt" style="font-size:12px; color:var(--muted);">No invited friends yet. Share your link to start earning!</div>
+    </div>
+  </section>
+
+  <!-- 4. Wallet -->
+  <section id="page-wallet" class="page">
+    <div id="walletHeading" class="section-title">TON Wallet</div>
+
+    <div class="storage-card">
+      <div id="lblAvailBal" class="storage-sub">AVAILABLE BALANCE</div>
+      <div id="walletBalVal" class="storage-num">0.000000</div>
+      <div class="storage-unit">TON</div>
+      <div style="font-size:11px; color:var(--muted); margin-top:8px;" id="minWithdrawTxt">
+        Minimum withdrawal: 0.100000 TON
+      </div>
+    </div>
+
+    <div class="card">
+      <div id="withdrawFormTitle" style="font-size:14px; font-weight:900; margin-bottom:10px;">Withdraw TON</div>
+      <label style="font-size:11px; color:var(--muted); display:block; margin-bottom:4px;" id="lblTonAddr">TON Wallet Address</label>
+      <input id="tonAddressInput" class="input-field" type="text" placeholder="UQ... or EQ..." />
+
+      <label style="font-size:11px; color:var(--muted); display:block; margin-bottom:4px;" id="lblWithdrawAmt">Amount (TON)</label>
+      <input id="withdrawAmountInput" class="input-field" type="number" step="0.001" min="0.1" placeholder="0.1000" />
+
+      <button id="withdrawBtn" class="btn-gold-grad" onclick="submitWithdraw()">💸 REQUEST WITHDRAWAL</button>
+    </div>
+
+    <div id="txHeading" class="sub-heading">WITHDRAWAL HISTORY</div>
+    <div id="txHistoryBox" class="card">
+      <div id="noTxTxt" style="font-size:12px; color:var(--muted);">No withdrawals yet.</div>
+    </div>
+  </section>
+
+  <!-- 5. Stats / Profile -->
+  <section id="page-stats" class="page">
+    <div id="statsHeading" class="section-title">Miner Profile & Stats</div>
+
+    <div class="card">
+      <div id="editNameLabel" style="font-size:12px; font-weight:800; margin-bottom:6px;">Account Display Name</div>
+      <input id="customNameInput" class="input-field" type="text" maxlength="32" placeholder="Enter your name" />
+      <button id="saveNameBtn" class="btn-gold-grad" style="margin-top:0;" onclick="saveCustomName()">💾 Save Name</button>
+    </div>
+
+    <div class="card">
+      <div class="grid-2">
+        <div class="mini-box">
+          <div id="lblTotalEarned" class="mini-k">TOTAL EARNED</div>
+          <div id="statTotalEarned" class="mini-v">0.00000 TON</div>
+        </div>
+        <div class="mini-box">
+          <div id="lblAdsWatched" class="mini-k">ADS WATCHED</div>
+          <div id="statAdsWatched" class="mini-v">0</div>
+        </div>
+        <div class="mini-box">
+          <div id="lblStreak" class="mini-k">DAILY STREAK</div>
+          <div id="statStreak" class="mini-v">0 Days</div>
+        </div>
+        <div class="mini-box">
+          <div id="lblDrillStat" class="mini-k">DRILL LEVEL</div>
+          <div id="statDrillLv" class="mini-v">LV 1 / 10</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="font-size:11px; color:var(--muted); margin-bottom:6px;">
+        ID: <span id="statUserId">1001</span> · Admin ID: 1229348216
+      </div>
+      <button id="simAdminBtn" class="btn-dark" onclick="loginAsAdminTest()">🛡️ Test Admin Session (1229348216)</button>
+      <div id="resetTitle" style="font-size:13px; font-weight:800; margin:12px 0 6px;">Local Data</div>
+      <div id="resetSub" style="font-size:11px; color:var(--muted); margin-bottom:8px;">
+        Progress is saved automatically in your browser storage.
+      </div>
+      <button id="resetBtn" class="btn-dark" onclick="resetDemoData()">🔄 Reset Progress</button>
+    </div>
+  </section>
+
+  <!-- 6. Admin Panel -->
+  <section id="page-admin" class="page">
+    <div id="adminHeading" class="section-title">🛡️ Admin Dashboard</div>
+
+    <div id="adminDeniedBox" class="card" style="display:none;">
+      <div style="font-size:13px; font-weight:800; color:#ff6eb4;">Access Denied</div>
+      <div style="font-size:12px; color:var(--muted); margin-top:4px;">
+        This panel is restricted to Admin ID 1229348216.
+      </div>
+    </div>
+
+    <div id="adminContentBox">
+      <div class="card">
+        <div style="font-size:14px; font-weight:900; margin-bottom:10px;">💎 Balance & Stats Controls</div>
+        <input id="adminAddBalInput" class="input-field" type="number" step="0.01" placeholder="Amount in TON (e.g. 0.5)" />
+        <div class="grid-2">
+          <button class="btn-gold-grad" style="margin-top:0;" onclick="adminAdjustBalance(1)">➕ Add TON</button>
+          <button class="btn-dark" style="margin-top:0;" onclick="adminAdjustBalance(-1)">➖ Deduct TON</button>
+        </div>
+        <div class="grid-2" style="margin-top:10px;">
+          <button class="btn-dark" style="margin-top:0;" onclick="adminSetDrill(10)">🛠️ Max Drill (LV 10)</button>
+          <button class="btn-dark" style="margin-top:0;" onclick="adminAddFriend()">👥 +1 Active Friend</button>
+        </div>
+      </div>
+
+      <div class="sub-heading">WITHDRAWAL REQUESTS QUEUE</div>
+      <div id="adminWithdrawList" class="card">
+        <div style="font-size:12px; color:var(--muted);">No withdrawal requests yet.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Bottom Navigation -->
+  <nav id="bottomNav" class="bottom-nav">
+    <button class="nav-item active" data-page="mine" onclick="switchPage('mine', this)">
+      <span>⛏️</span>
+      <span id="navMine">Mine</span>
+    </button>
+    <button class="nav-item" data-page="earn" onclick="switchPage('earn', this)">
+      <span>⚡</span>
+      <span id="navEarn">Earn</span>
+    </button>
+    <button class="nav-item" data-page="friends" onclick="switchPage('friends', this)">
+      <span>👥</span>
+      <span id="navFriends">Friends</span>
+    </button>
+    <button class="nav-item" data-page="wallet" onclick="switchPage('wallet', this)">
+      <span>👛</span>
+      <span id="navWallet">Wallet</span>
+    </button>
+    <button class="nav-item" data-page="stats" onclick="switchPage('stats', this)">
+      <span>📊</span>
+      <span id="navStats">Stats</span>
+    </button>
+    <button id="navAdminBtn" class="nav-item" data-page="admin" style="display:none;" onclick="switchPage('admin', this)">
+      <span>🛡️</span>
+      <span id="navAdmin">Admin</span>
+    </button>
+  </nav>
+
+  <script>
+    const ADMIN_ID = "1229348216";
+    const ADSGRAM_BLOCK_ID = "YOUR_BLOCK_ID";
+    const CYCLE_DURATION_MS = 4 * 60 * 60 * 1000;
+    const MIN_WITHDRAW = 0.1;
+    const STORAGE_KEY = "shifo_miner_state_v1";
+
+    const ACHIEVEMENTS = [
+      { id: "ad_watcher", target: 10, reward: 0.0010, metric: "adsWatched", enTitle: "Ad Watcher", arTitle: "مشاهد الإعلانات", enDesc: "Watch 10 verified ads · +0.0010 TON", arDesc: "شاهد 10 إعلانات موثقة · +0.0010 TON" },
+      { id: "signal_hunter", target: 50, reward: 0.0040, metric: "adsWatched", enTitle: "Signal Hunter", arTitle: "صائد الإشارات", enDesc: "Watch 50 verified ads · +0.0040 TON", arDesc: "شاهد 50 إعلاناً موثقاً · +0.0040 TON" },
+      { id: "broadcast_legend", target: 200, reward: 0.0120, metric: "adsWatched", enTitle: "Broadcast Legend", arTitle: "أسطورة البث", enDesc: "Watch 200 verified ads · +0.0120 TON", arDesc: "شاهد 200 إعلان موثق · +0.0120 TON" },
+      { id: "warming_up", target: 3, reward: 0.0010, metric: "streak", enTitle: "Warming Up", arTitle: "بداية قوية", enDesc: "Daily reward streak of 3 days · +0.0010 TON", arDesc: "سلسلة مكافأة يومية لـ 3 أيام · +0.0010 TON" },
+      { id: "week_warrior", target: 7, reward: 0.0030, metric: "streak", enTitle: "Week Warrior", arTitle: "محارب الأسبوع", enDesc: "Daily reward streak of 7 days · +0.0030 TON", arDesc: "سلسلة مكافأة يومية لـ 7 أيام · +0.0030 TON" },
+      { id: "drill_engineer", target: 5, reward: 0.0030, metric: "drillLv", enTitle: "Drill Engineer", arTitle: "مهندس الحفار", enDesc: "Upgrade your drill to level 5 · +0.0030 TON", arDesc: "طوّر الحفار إلى المستوى 5 · +0.0030 TON" },
+      { id: "core_breaker", target: 10, reward: 0.0080, metric: "drillLv", enTitle: "Core Breaker", arTitle: "كاسر النواة", enDesc: "Upgrade your drill to level 10 · +0.0080 TON", arDesc: "طوّر الحفار إلى المستوى 10 · +0.0080 TON" },
+      { id: "first_recruit", target: 1, reward: 0.0020, metric: "friendsCount", enTitle: "First Recruit", arTitle: "أول مجنّد", enDesc: "Invite 1 active friend · +0.0020 TON", arDesc: "ادعُ صديقاً نشطاً واحداً · +0.0020 TON" },
+      { id: "fleet_captain", target: 10, reward: 0.0150, metric: "friendsCount", enTitle: "Fleet Captain", arTitle: "قائد الأسطول", enDesc: "Invite 10 active friends · +0.0150 TON", arDesc: "ادعُ 10 أصدقاء نشطين · +0.0150 TON" },
+      { id: "ton_hunter", target: 0.1, reward: 0.0050, metric: "totalEarned", enTitle: "TON Hunter", arTitle: "صائد TON", enDesc: "Earn 0.1 TON in total · +0.0050 TON", arDesc: "اكسب 0.1 TON إجمالاً · +0.0050 TON" },
+      { id: "ton_master", target: 0.5, reward: 0.0200, metric: "totalEarned", enTitle: "TON Master", arTitle: "محترف TON", enDesc: "Earn 0.5 TON in total · +0.0200 TON", arDesc: "اكسب 0.5 TON إجمالاً · +0.0200 TON" },
+      { id: "shifo_tycoon", target: 1.0, reward: 0.0500, metric: "totalEarned", enTitle: "SHIFO Tycoon", arTitle: "إمبراطور SHIFO", enDesc: "Earn 1.0 TON in total · +0.0500 TON", arDesc: "اكسب 1.0 TON إجمالاً · +0.0500 TON" }
+    ];
+
+    const I18N = {
+      en: {
+        metaPrefix: "SHIFO MINER • DRILL LV ",
+        storageSub: "MINED IN STORAGE",
+        cycleLabel: "⏱️ Storage (4h)",
+        cycleRunning: "Running in background",
+        cycleFull: "Storage full! Claim now",
+        speedLabel: "SPEED",
+        perDayLabel: "PER DAY MAX",
+        claimBtn: "📺 WATCH AD & CLAIM MINING (4H)",
+        earnHeading: "Earn more TON",
+        adCardTitle: "Watch & Earn",
+        adCardSub: "+0.0005 TON per ad",
+        watchAdBtn: "▶ Watch ad",
+        boxCardTitle: "Lucky Box",
+        boxCardSub: "Win 0.0002 – 0.0015 TON",
+        boxBtn: "🎁 Watch ad & open",
+        dailyTitle: "📅 Daily reward",
+        dailySub: "+0.00100 TON every 24h",
+        dailyBtn: "CLAIM",
+        drillTitlePrefix: "🛠️ Drill Upgrade (LV ",
+        drillSub: "Upgrade drill level for achievements",
+        drillBtn: "UPGRADE",
+        missionsHeading: "MISSIONS",
+        noMissionsTxt: "No missions right now.",
+        achHeading: "ACHIEVEMENTS",
+        friendsHeading: "Invite Friends",
+        refBannerTitle: "Referral Bonus",
+        refBannerSub: "Get +0.002 TON for every active friend + 10% of their mining rewards!",
+        copyRefBtn: "🔗 Copy Invite Link",
+        refLinkLabel: "YOUR REFERRAL LINK",
+        lblInvited: "ACTIVE FRIENDS",
+        lblRefEarned: "REFERRAL EARNED",
+        friendsListHeading: "YOUR TEAM",
+        noFriendsTxt: "No invited friends yet. Share your link to start earning!",
+        walletHeading: "TON Wallet",
+        lblAvailBal: "AVAILABLE BALANCE",
+        minWithdrawTxt: "Minimum withdrawal: 0.100000 TON",
+        withdrawFormTitle: "Withdraw TON",
+        lblTonAddr: "TON Wallet Address",
+        lblWithdrawAmt: "Amount (TON)",
+        withdrawBtn: "💸 REQUEST WITHDRAWAL",
+        txHeading: "WITHDRAWAL HISTORY",
+        noTxTxt: "No withdrawals yet.",
+        statsHeading: "Miner Profile & Stats",
+        editNameLabel: "Account Display Name",
+        namePlaceholder: "Enter your name",
+        saveNameBtn: "💾 Save Name",
+        lblTotalEarned: "TOTAL EARNED",
+        lblAdsWatched: "ADS WATCHED",
+        lblStreak: "DAILY STREAK",
+        lblDrillStat: "DRILL LEVEL",
+        resetTitle: "Local Data",
+        resetSub: "Progress is saved automatically in your browser storage.",
+        resetBtn: "🔄 Reset Progress",
+        navMine: "Mine",
+        navEarn: "Earn",
+        navFriends: "Friends",
+        navWallet: "Wallet",
+        navStats: "Stats",
+        navAdmin: "Admin",
+        claimAch: "CLAIM",
+        claimedAch: "CLAIMED"
+      },
+      ar: {
+        metaPrefix: "شيفو ماينر • مستوى الحفار ",
+        storageSub: "المعدّن في المخزن",
+        cycleLabel: "⏱️ دورة التعدين (4 ساعات)",
+        cycleRunning: "يعمل في الخلفية",
+        cycleFull: "المخزن ممتلئ! اطلب الآن",
+        speedLabel: "السرعة",
+        perDayLabel: "الحد اليومي الأقصى",
+        claimBtn: "📺 شاهد إعلان واستلم التعدين (4 ساعات)",
+        earnHeading: "اربح المزيد من TON",
+        adCardTitle: "شاهد واربح",
+        adCardSub: "+0.0005 TON لكل إعلان",
+        watchAdBtn: "▶ شاهد إعلان",
+        boxCardTitle: "صندوق الحظ",
+        boxCardSub: "اربح من 0.0002 إلى 0.0015 TON",
+        boxBtn: "🎁 شاهد إعلان وافتح الصندوق",
+        dailyTitle: "📅 المكافأة اليومية",
+        dailySub: "+0.00100 TON كل 24 ساعة",
+        dailyBtn: "استلام",
+        drillTitlePrefix: "🛠️ تطوير الحفار (مستوى ",
+        drillSub: "طوّر مستوى الحفار لفتح الإنجازات",
+        drillBtn: "تطوير",
+        missionsHeading: "المهام",
+        noMissionsTxt: "لا توجد مهام متاحة حالياً.",
+        achHeading: "الإنجازات",
+        friendsHeading: "دعوة الأصدقاء",
+        refBannerTitle: "مكافأة الإحالة",
+        refBannerSub: "احصل على +0.002 TON لكل صديق نشط + 10% من أرباح تعدينه!",
+        copyRefBtn: "🔗 نسخ رابط الدعوة",
+        refLinkLabel: "رابط الإحالة الخاص بك",
+        lblInvited: "الأصدقاء النشطون",
+        lblRefEarned: "أرباح الإحالات",
+        friendsListHeading: "فريقك",
+        noFriendsTxt: "لا يوجد أصدقاء مدعوون بعد. شارك رابطك وابدأ الربح!",
+        walletHeading: "محفظة TON",
+        lblAvailBal: "الرصيد المتاح",
+        minWithdrawTxt: "الحد الأدنى للسحب: 0.100000 TON",
+        withdrawFormTitle: "سحب TON",
+        lblTonAddr: "عنوان محفظة TON",
+        lblWithdrawAmt: "المبلغ (TON)",
+        withdrawBtn: "💸 طلب سحب",
+        txHeading: "سجل السحوبات",
+        noTxTxt: "لا توجد عمليات سحب حتى الآن.",
+        statsHeading: "ملف المعدّن والإحصائيات",
+        editNameLabel: "اسم الحساب الظاهر",
+        namePlaceholder: "اكتب اسمك هنا",
+        saveNameBtn: "💾 حفظ الاسم",
+        lblTotalEarned: "إجمالي الأرباح",
+        lblAdsWatched: "الإعلانات المشاهدة",
+        lblStreak: "الأيام المتتالية",
+        lblDrillStat: "مستوى الحفار",
+        resetTitle: "البيانات المحلية",
+        resetSub: "يتم حفظ تقدمك تلقائياً في ذاكرة المتصفح.",
+        resetBtn: "🔄 إعادة ضبط التقدم",
+        navMine: "تعدين",
+        navEarn: "ربح",
+        navFriends: "الأصدقاء",
+        navWallet: "المحفظة",
+        navStats: "الإحصائيات",
+        navAdmin: "الأدمن",
+        claimAch: "استلام",
+        claimedAch: "تم الاستلام"
+      }
+    };
+
+    function resolveTelegramUser() {
+      const tgUser = window.Telegram?.WebApp?.initDataUnsafe?.user;
+      if (!tgUser) return null;
+
+      const fullName = [tgUser.first_name, tgUser.last_name].filter(Boolean).join(" ").trim();
+      const userName = fullName || tgUser.username || `Miner ${tgUser.id}`;
+      return {
+        userId: tgUser.id ? String(tgUser.id) : "1001",
+        userName
+      };
+    }
+
+    function getDefaultState() {
+      const tg = resolveTelegramUser();
+      return {
+        lang: "en",
+        userId: tg ? tg.userId : "1001",
+        userName: tg ? tg.userName : "SHIFO Miner",
+        balance: 0,
+        totalEarned: 0,
+        drillLv: 1,
+        adsWatched: 0,
+        streak: 0,
+        lastDailyAt: 0,
+        friendsCount: 0,
+        refEarned: 0,
+        cycleStartAt: Date.now(),
+        claimedAchs: [],
+        withdrawals: []
+      };
+    }
+
+    function loadState() {
+      const tg = resolveTelegramUser();
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const base = raw ? { ...getDefaultState(), ...JSON.parse(raw) } : getDefaultState();
+        if (tg) {
+          base.userId = tg.userId;
+          base.userName = tg.userName;
+        }
+        return base;
+      } catch {
+        return getDefaultState();
+      }
+    }
+
+    let state = loadState();
+    let adController = null;
+
+    function isAdmin() {
+      return String(state.userId) === ADMIN_ID;
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function getAvatarLetter(name) {
+      const clean = (name || "").trim();
+      if (!clean) return "S";
+      return clean.charAt(0).toUpperCase();
+    }
+
+    function saveCustomName() {
+      const input = document.getElementById("customNameInput");
+      const nextName = input.value.trim();
+      if (!nextName) {
+        showToast(state.lang === "ar" ? "من فضلك أدخل اسماً صحيحاً" : "Please enter a valid name");
+        return;
+      }
+      state.userName = nextName;
+      saveState();
+      renderAll();
+      showToast(state.lang === "ar" ? "تم تحديث اسم الحساب!" : "Account name updated!");
+    }
+
+    function loginAsAdminTest() {
+      state.userId = ADMIN_ID;
+      if (state.userName === "SHIFO Miner") {
+        state.userName = "Admin";
+      }
+      saveState();
+      renderAll();
+      showToast(state.lang === "ar" ? "تم تفعيل وضع الأدمن (1229348216)" : "Admin mode active (1229348216)");
+    }
+
+    function adminAdjustBalance(sign) {
+      const val = parseFloat(document.getElementById("adminAddBalInput").value);
+      if (isNaN(val) || val <= 0) {
+        showToast(state.lang === "ar" ? "أدخل مبلغاً صحيحاً أكبر من 0" : "Enter a valid amount > 0");
+        return;
+      }
+      const delta = Number((val * sign).toFixed(6));
+      state.balance = Math.max(0, Number((state.balance + delta).toFixed(6)));
+      if (delta > 0) {
+        state.totalEarned = Number((state.totalEarned + delta).toFixed(6));
+      }
+      saveState();
+      renderAll();
+      showToast(state.lang === "ar" ? "تم تحديث الرصيد بنجاح" : "Balance updated");
+    }
+
+    function adminSetDrill(lv) {
+      state.drillLv = lv;
+      saveState();
+      renderAll();
+      showToast(state.lang === "ar" ? `تم تعيين الحفار للمستوى ${lv}` : `Drill set to LV ${lv}`);
+    }
+
+    function adminAddFriend() {
+      state.friendsCount += 1;
+      state.refEarned = Number((state.refEarned + 0.002).toFixed(6));
+      saveState();
+      renderAll();
+      showToast(state.lang === "ar" ? "تمت إضافة صديق نشط" : "Added 1 active friend");
+    }
+
+    function adminUpdateWithdrawStatus(index, nextStatus) {
+      if (!state.withdrawals[index]) return;
+      state.withdrawals[index].status = nextStatus;
+      saveState();
+      renderAll();
+      showToast(state.lang === "ar" ? `تم تحديث الحالة إلى: ${nextStatus}` : `Status updated: ${nextStatus}`);
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => {
+        el.style.display = "none";
+      }, 2800);
+    }
+
+    function getHourlyRate() {
+      return 0.000375 * (1 + (state.drillLv - 1) * 0.1);
+    }
+
+    function getStorageMined() {
+      const elapsed = Math.max(0, Math.min(Date.now() - state.cycleStartAt, CYCLE_DURATION_MS));
+      const hours = elapsed / (1000 * 60 * 60);
+      return hours * getHourlyRate();
+    }
+
+    function addBalance(amount) {
+      const num = Number(amount) || 0;
+      if (num <= 0) return;
+      state.balance = Number((state.balance + num).toFixed(6));
+      state.totalEarned = Number((state.totalEarned + num).toFixed(6));
+      saveState();
+      renderAll();
+    }
+
+    function playRewardedAd(onSuccess) {
+      if (window.Adsgram && ADSGRAM_BLOCK_ID && ADSGRAM_BLOCK_ID !== "YOUR_BLOCK_ID") {
+        if (!adController) {
+          adController = window.Adsgram.init({ blockId: ADSGRAM_BLOCK_ID });
+        }
+        adController.show().then(() => {
+          state.adsWatched += 1;
+          saveState();
+          onSuccess();
+        }).catch(() => {
+          showToast(state.lang === "ar" ? "لم يكتمل مشاهدة الإعلان" : "Ad was not completed");
+        });
+        return;
+      }
+
+      showToast(state.lang === "ar" ? "جاري التحقق من الإعلان..." : "Verifying ad...");
+      setTimeout(() => {
+        state.adsWatched += 1;
+        saveState();
+        onSuccess();
+      }, 900);
+    }
+
+    function claimMiningWithAd() {
+      const mined = getStorageMined();
+      if (mined < 0.00001) {
+        showToast(state.lang === "ar" ? "المخزن فارغ تقريباً، انتظر قليلاً" : "Storage is almost empty, wait a moment");
+        return;
+      }
+      playRewardedAd(() => {
+        const amount = Number(mined.toFixed(6));
+        state.cycleStartAt = Date.now();
+        addBalance(amount);
+        showToast(
+          state.lang === "ar"
+            ? `تم استلام +${amount.toFixed(6)} TON بنجاح!`
+            : `Claimed +${amount.toFixed(6)} TON!`
+        );
+      });
+    }
+
+    function watchExtraAd() {
+      playRewardedAd(() => {
+        addBalance(0.0005);
+        showToast(state.lang === "ar" ? "ربحت +0.0005 TON!" : "Earned +0.0005 TON!");
+      });
+    }
+
+    function openLuckyBox() {
+      playRewardedAd(() => {
+        const prize = Number((0.0002 + Math.random() * 0.0013).toFixed(5));
+        addBalance(prize);
+        showToast(
+          state.lang === "ar"
+            ? `مبروك! ربحت ${prize.toFixed(5)} TON من صندوق الحظ`
+            : `Lucky! You won ${prize.toFixed(5)} TON`
+        );
+      });
+    }
+
+    function claimDailyReward() {
+      const now = Date.now();
+      const dayMs = 24 * 60 * 60 * 1000;
+      if (now - state.lastDailyAt < dayMs) {
+        const remHours = Math.ceil((dayMs - (now - state.lastDailyAt)) / (1000 * 60 * 60));
+        showToast(
+          state.lang === "ar"
+            ? `المكافأة اليومية متاحة بعد ${remHours} ساعة`
+            : `Daily reward available in ${remHours}h`
+        );
+        return;
+      }
+      if (state.lastDailyAt > 0 && now - state.lastDailyAt > dayMs * 2) {
+        state.streak = 1;
+      } else {
+        state.streak += 1;
+      }
+      state.lastDailyAt = now;
+      addBalance(0.001);
+      showToast(state.lang === "ar" ? "تم استلام المكافأة اليومية +0.001 TON!" : "Daily reward +0.001 TON claimed!");
+    }
+
+    function upgradeDrill() {
+      if (state.drillLv >= 10) {
+        showToast(state.lang === "ar" ? "وصلت إلى أقصى مستوى للحفار (10)!" : "Drill is already at max level (10)!");
+        return;
+      }
+      const cost = Number((0.002 * state.drillLv).toFixed(5));
+      if (state.balance < cost) {
+        showToast(
+          state.lang === "ar"
+            ? `تحتاج إلى ${cost.toFixed(5)} TON لتطوير الحفار`
+            : `You need ${cost.toFixed(5)} TON to upgrade`
+        );
+        return;
+      }
+      state.balance = Number((state.balance - cost).toFixed(6));
+      state.drillLv += 1;
+      saveState();
+      renderAll();
+      showToast(
+        state.lang === "ar"
+          ? `تم تطوير الحفار إلى المستوى ${state.drillLv}!`
+          : `Drill upgraded to Level ${state.drillLv}!`
+      );
+    }
+
+    function claimAch(id) {
+      const ach = ACHIEVEMENTS.find((a) => a.id === id);
+      if (!ach) return;
+      if (state.claimedAchs.includes(id)) return;
+
+      const currentVal = Number(state[ach.metric] || 0);
+      if (currentVal < ach.target) {
+        showToast(state.lang === "ar" ? "لم تكتمل شروط الإنجاز بعد" : "Achievement requirements not met yet");
+        return;
+      }
+
+      state.claimedAchs.push(id);
+      addBalance(ach.reward);
+      showToast(
+        state.lang === "ar"
+          ? `تم استلام مكافأة الإنجاز +${ach.reward.toFixed(4)} TON!`
+          : `Achievement claimed +${ach.reward.toFixed(4)} TON!`
+      );
+    }
+
+    function copyReferralLink() {
+      const input = document.getElementById("refLinkInput");
+      navigator.clipboard?.writeText(input.value).catch(() => {});
+      input.select();
+      showToast(state.lang === "ar" ? "تم نسخ رابط الدعوة!" : "Referral link copied!");
+    }
+
+    function submitWithdraw() {
+      const addr = document.getElementById("tonAddressInput").value.trim();
+      const amt = parseFloat(document.getElementById("withdrawAmountInput").value);
+
+      if (!addr || addr.length < 10) {
+        showToast(state.lang === "ar" ? "أدخل عنوان محفظة TON صحيح" : "Enter a valid TON wallet address");
+        return;
+      }
+      if (isNaN(amt) || amt < MIN_WITHDRAW) {
+        showToast(
+          state.lang === "ar"
+            ? `الحد الأدنى للسحب هو ${MIN_WITHDRAW.toFixed(1)} TON`
+            : `Minimum withdrawal is ${MIN_WITHDRAW.toFixed(1)} TON`
+        );
+        return;
+      }
+      if (amt > state.balance) {
+        showToast(state.lang === "ar" ? "رصيدك غير كافٍ" : "Insufficient balance");
+        return;
+      }
+
+      state.balance = Number((state.balance - amt).toFixed(6));
+      state.withdrawals.unshift({
+        addr,
+        amount: amt.toFixed(4),
+        status: state.lang === "ar" ? "قيد المراجعة" : "Pending",
+        date: new Date().toLocaleDateString()
+      });
+      saveState();
+      renderAll();
+      document.getElementById("withdrawAmountInput").value = "";
+      showToast(state.lang === "ar" ? "تم إرسال طلب السحب بنجاح!" : "Withdrawal request submitted!");
+    }
+
+    function resetDemoData() {
+      localStorage.removeItem(STORAGE_KEY);
+      state = getDefaultState();
+      saveState();
+      renderAll();
+      showToast(state.lang === "ar" ? "تمت إعادة ضبط البيانات" : "Progress reset");
+    }
+
+    function switchPage(pageName, btnEl) {
+      if (pageName === "admin" && !isAdmin()) {
+        showToast(state.lang === "ar" ? "هذه اللوحة خاصة بالأدمن فقط" : "Admin access only");
+        return;
+      }
+
+      document.querySelectorAll(".page").forEach((p) => p.classList.remove("active"));
+      const target = document.getElementById("page-" + pageName);
+      if (target) target.classList.add("active");
+
+      document.querySelectorAll(".nav-item").forEach((n) => n.classList.remove("active"));
+      if (btnEl) btnEl.classList.add("active");
+    }
+
+    function toggleLang() {
+      state.lang = state.lang === "en" ? "ar" : "en";
+      saveState();
+      renderAll();
+    }
+
+    function renderAchievements() {
+      const isAr = state.lang === "ar";
+      const t = I18N[state.lang];
+
+      ACHIEVEMENTS.forEach((ach) => {
+        const titleEl = document.getElementById("title-" + ach.id);
+        const descEl = document.getElementById("desc-" + ach.id);
+        const btnEl = document.getElementById("btn-" + ach.id);
+        const barEl = document.getElementById("bar-" + ach.id);
+
+        if (titleEl) titleEl.textContent = isAr ? ach.arTitle : ach.enTitle;
+        if (descEl) descEl.textContent = isAr ? ach.arDesc : ach.enDesc;
+
+        const cur = Number(state[ach.metric] || 0);
+        const pct = Math.min(100, (cur / ach.target) * 100);
+        if (barEl) barEl.style.width = pct.toFixed(1) + "%";
+
+        if (btnEl) {
+          if (state.claimedAchs.includes(ach.id)) {
+            btnEl.textContent = t.claimedAch;
+            btnEl.style.opacity = "0.55";
+          } else {
+            btnEl.textContent = t.claimAch;
+            btnEl.style.opacity = cur >= ach.target ? "1" : "0.75";
+          }
+        }
+      });
+    }
+
+    function renderWithdrawals() {
+      const box = document.getElementById("txHistoryBox");
+      if (!state.withdrawals.length) {
+        box.innerHTML = `<div style="font-size:12px; color:var(--muted);">${I18N[state.lang].noTxTxt}</div>`;
+        return;
+      }
+      box.innerHTML = state.withdrawals
+        .map(
+          (tx) => `
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid rgba(255,255,255,0.06); font-size:12px;">
+            <div>
+              <div style="font-weight:800;">${tx.amount} TON</div>
+              <div style="font-size:10px; color:var(--muted);">${tx.addr.slice(0, 8)}...${tx.addr.slice(-6)} · ${tx.date}</div>
+            </div>
+            <span style="color:#ffd54f; font-weight:800;">${tx.status}</span>
+          </div>`
+        )
+        .join("");
+    }
+
+    function renderAdminPanel() {
+      const adminNavBtn = document.getElementById("navAdminBtn");
+      const bottomNav = document.getElementById("bottomNav");
+      const deniedBox = document.getElementById("adminDeniedBox");
+      const contentBox = document.getElementById("adminContentBox");
+      const listBox = document.getElementById("adminWithdrawList");
+
+      const allowed = isAdmin();
+      adminNavBtn.style.display = allowed ? "flex" : "none";
+      bottomNav.classList.toggle("has-admin", allowed);
+      deniedBox.style.display = allowed ? "none" : "block";
+      contentBox.style.display = allowed ? "block" : "none";
+
+      if (!allowed) {
+        const adminPage = document.getElementById("page-admin");
+        if (adminPage?.classList.contains("active")) {
+          switchPage("mine", document.querySelector('.nav-item[data-page="mine"]'));
+        }
+        return;
+      }
+
+      if (!state.withdrawals.length) {
+        listBox.innerHTML = `<div style="font-size:12px; color:var(--muted);">${state.lang === "ar" ? "لا توجد طلبات سحب حالياً." : "No withdrawal requests yet."}</div>`;
+        return;
+      }
+
+      listBox.innerHTML = state.withdrawals
+        .map(
+          (tx, idx) => `
+          <div style="padding:10px 0; border-bottom:1px solid rgba(255,255,255,0.07); font-size:12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <div>
+                <div style="font-weight:900;">${tx.amount} TON · <span style="color:#ffd54f;">${tx.status}</span></div>
+                <div style="font-size:10px; color:var(--muted); word-break:break-all;">${tx.addr} · ${tx.date}</div>
+              </div>
+              <div style="display:flex; gap:6px; flex-shrink:0;">
+                <button class="btn-mini-ok" onclick="adminUpdateWithdrawStatus(${idx}, '${state.lang === "ar" ? "مقبول" : "Approved"}')">✓</button>
+                <button class="btn-mini-bad" onclick="adminUpdateWithdrawStatus(${idx}, '${state.lang === "ar" ? "مرفوض" : "Rejected"}')">✕</button>
+              </div>
+            </div>
+          </div>`
+        )
+        .join("");
+    }
+
+    function renderAll() {
+      const isAr = state.lang === "ar";
+      const t = I18N[state.lang];
+
+      document.documentElement.lang = isAr ? "ar" : "en";
+      document.documentElement.dir = isAr ? "rtl" : "ltr";
+
+      document.getElementById("uBadge").textContent = getAvatarLetter(state.userName);
+      document.getElementById("uName").textContent = state.userName;
+      document.getElementById("uMeta").innerHTML = `${t.metaPrefix}<span id="topDrillLv">${state.drillLv}</span>`;
+      document.getElementById("topBal").textContent = state.balance.toFixed(5);
+      document.getElementById("walletBalVal").textContent = state.balance.toFixed(6);
+
+      const nameInput = document.getElementById("customNameInput");
+      if (nameInput && document.activeElement !== nameInput) {
+        nameInput.value = state.userName;
+        nameInput.placeholder = t.namePlaceholder;
+      }
+
+      const elapsed = Math.max(0, Math.min(Date.now() - state.cycleStartAt, CYCLE_DURATION_MS));
+      const pct = (elapsed / CYCLE_DURATION_MS) * 100;
+      const mined = getStorageMined();
+      const rate = getHourlyRate();
+
+      document.getElementById("storageVal").textContent = mined.toFixed(6);
+      document.getElementById("progFill").style.width = pct.toFixed(1) + "%";
+
+      const statusEl = document.getElementById("cycleStatus");
+      if (pct >= 100) {
+        statusEl.textContent = t.cycleFull;
+        statusEl.className = "prog-status-full";
+      } else {
+        statusEl.textContent = t.cycleRunning;
+        statusEl.className = "prog-status-ok";
+      }
+
+      document.querySelector("#page-mine .mini-grid .mini-box:nth-child(1) .mini-v").textContent = `${rate.toFixed(6)} / h`;
+      document.querySelector("#page-mine .mini-grid .mini-box:nth-child(2) .mini-v").textContent = `${(rate * 24).toFixed(4)} TON`;
+
+      const mapText = {
+        lblStorage: t.storageSub,
+        lblCycle: t.cycleLabel,
+        lblSpeed: t.speedLabel,
+        lblPerDay: t.perDayLabel,
+        claimBtn: t.claimBtn,
+        earnHeading: t.earnHeading,
+        adCardTitle: t.adCardTitle,
+        adCardSub: t.adCardSub,
+        watchAdBtn: t.watchAdBtn,
+        boxCardTitle: t.boxCardTitle,
+        boxCardSub: t.boxCardSub,
+        boxBtn: t.boxBtn,
+        dailyTitle: t.dailyTitle,
+        dailySub: t.dailySub,
+        dailyBtn: t.dailyBtn,
+        drillSub: t.drillSub,
+        drillBtn: t.drillBtn,
+        missionsHeading: t.missionsHeading,
+        noMissionsTxt: t.noMissionsTxt,
+        achHeading: t.achHeading,
+        friendsHeading: t.friendsHeading,
+        refBannerTitle: t.refBannerTitle,
+        refBannerSub: t.refBannerSub,
+        copyRefBtn: t.copyRefBtn,
+        refLinkLabel: t.refLinkLabel,
+        lblInvited: t.lblInvited,
+        lblRefEarned: t.lblRefEarned,
+        friendsListHeading: t.friendsListHeading,
+        noFriendsTxt: t.noFriendsTxt,
+        walletHeading: t.walletHeading,
+        lblAvailBal: t.lblAvailBal,
+        minWithdrawTxt: t.minWithdrawTxt,
+        withdrawFormTitle: t.withdrawFormTitle,
+        lblTonAddr: t.lblTonAddr,
+        lblWithdrawAmt: t.lblWithdrawAmt,
+        withdrawBtn: t.withdrawBtn,
+        txHeading: t.txHeading,
+        statsHeading: t.statsHeading,
+        editNameLabel: t.editNameLabel,
+        saveNameBtn: t.saveNameBtn,
+        lblTotalEarned: t.lblTotalEarned,
+        lblAdsWatched: t.lblAdsWatched,
+        lblStreak: t.lblStreak,
+        lblDrillStat: t.lblDrillStat,
+        resetTitle: t.resetTitle,
+        resetSub: t.resetSub,
+        resetBtn: t.resetBtn,
+        navMine: t.navMine,
+        navEarn: t.navEarn,
+        navFriends: t.navFriends,
+        navWallet: t.navWallet,
+        navStats: t.navStats,
+        navAdmin: t.navAdmin
+      };
+
+      Object.entries(mapText).forEach(([id, text]) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = text;
+      });
+
+      const upgradeCost = (0.002 * state.drillLv).toFixed(4);
+      document.getElementById("drillTitle").innerHTML =
+        `${t.drillTitlePrefix}<span id="drillLvTxt">${state.drillLv}</span>/10) · ${upgradeCost} TON`;
+
+      document.getElementById("refLinkInput").value = `https://t.me/ShifoMinerBot?start=ref_${state.userId}`;
+      document.getElementById("refCountVal").textContent = state.friendsCount;
+      document.getElementById("refEarnedVal").textContent = `${state.refEarned.toFixed(5)} TON`;
+
+      document.getElementById("statUserId").textContent = state.userId;
+      document.getElementById("statTotalEarned").textContent = `${state.totalEarned.toFixed(5)} TON`;
+      document.getElementById("statAdsWatched").textContent = state.adsWatched;
+      document.getElementById("statStreak").textContent = isAr ? `${state.streak} أيام` : `${state.streak} Days`;
+      document.getElementById("statDrillLv").textContent = `LV ${state.drillLv} / 10`;
+
+      renderAchievements();
+      renderWithdrawals();
+      renderAdminPanel();
+    }
+
+    if (window.Telegram?.WebApp) {
+      window.Telegram.WebApp.ready();
+      window.Telegram.WebApp.expand();
+      state = loadState();
+      saveState();
+    }
+
+    renderAll();
+    setInterval(renderAll, 1000);
+  </script>
+</body>
+</html>
