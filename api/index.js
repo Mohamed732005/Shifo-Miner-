@@ -1,5 +1,5 @@
 export default async function handler(req, res) {
-  const TOKEN = "حط_التوكن_هنا";
+  const TOKEN = "PASTE_YOUR_TOKEN_HERE";
   const update = req.body;
 
   if (update.message && update.message.text === '/start') {
