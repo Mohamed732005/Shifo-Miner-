@@ -947,7 +947,7 @@
 
   <script>
     const ADMIN_ID = "1229348216";
-    const ADSGRAM_BLOCK_ID = "YOUR_BLOCK_ID";
+    const ADSGRAM_BLOCK_ID = "67727";
     const CYCLE_DURATION_MS = 4 * 60 * 60 * 1000;
     const MIN_WITHDRAW = 0.1;
     const STORAGE_KEY = "shifo_miner_state_v1";
@@ -1252,7 +1252,7 @@
     }
 
     function playRewardedAd(onSuccess) {
-      if (window.Adsgram && ADSGRAM_BLOCK_ID && ADSGRAM_BLOCK_ID !== "YOUR_BLOCK_ID") {
+      if (window.Adsgram && ADSGRAM_BLOCK_ID && ADSGRAM_BLOCK_ID !== "67727") {
         if (!adController) {
           adController = window.Adsgram.init({ blockId: ADSGRAM_BLOCK_ID });
         }
