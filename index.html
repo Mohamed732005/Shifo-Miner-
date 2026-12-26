@@ -1260,7 +1260,8 @@
           state.adsWatched += 1;
           saveState();
           onSuccess();
-        }).catch(() => {
+        }).catch((result) => {
+          showToast(JSON.stringify(result)); return;
           showToast(state.lang === "ar" ? "لم يكتمل مشاهدة الإعلان" : "Ad was not completed");
         });
         return;
