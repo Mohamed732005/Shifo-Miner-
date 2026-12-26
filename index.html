@@ -1237,6 +1237,7 @@
     }
 
     function getStorageMined() {
+    if (!state.cycleStartAt) return 0;
       const elapsed = Math.max(0, Math.min(Date.now() - state.cycleStartAt, CYCLE_DURATION_MS));
       const hours = elapsed / (1000 * 60 * 60);
       return hours * getHourlyRate();
@@ -1276,6 +1277,15 @@
     }
 
     function claimMiningWithAd() {
+     if (!state.cycleStartAt) {
+    playRewardedAd(() => {
+      state.cycleStartAt = Date.now();
+      saveState();
+      renderAll();
+      showToast(state.lang === "ar" ? "بدأ التعدين ⛏️" : "Mining started ⛏️");
+    });
+    return;
+     }
       const mined = getStorageMined();
       if (mined < 0.00001) {
         showToast(state.lang === "ar" ? "المخزن فارغ تقريباً، انتظر قليلاً" : "Storage is almost empty, wait a moment");
@@ -1283,7 +1293,7 @@
       }
       playRewardedAd(() => {
         const amount = Number(mined.toFixed(6));
-        state.cycleStartAt = Date.now();
+        state.cycleStartAt = null; //Date.now();
         addBalance(amount);
         showToast(
           state.lang === "ar"
@@ -1561,7 +1571,7 @@
         nameInput.placeholder = t.namePlaceholder;
       }
 
-      const elapsed = Math.max(0, Math.min(Date.now() - state.cycleStartAt, CYCLE_DURATION_MS));
+      const elapsed = state.cycleStartAt ? Math.max(0, Math.min(Date.now() - state.cycleStartAt, CYCLE_DURATION_MS)) : 0;
       const pct = (elapsed / CYCLE_DURATION_MS) * 100;
       const mined = getStorageMined();
       const rate = getHourlyRate();
@@ -1586,7 +1596,7 @@
         lblCycle: t.cycleLabel,
         lblSpeed: t.speedLabel,
         lblPerDay: t.perDayLabel,
-        claimBtn: t.claimBtn,
+        claimBtn: !state.cycleStartAt ? (state.lang === "ar" ? "▶ ابدأ التعدين" : "▶ Start Mining") : t.claimBtn,
         earnHeading: t.earnHeading,
         adCardTitle: t.adCardTitle,
         adCardSub: t.adCardSub,
