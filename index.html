@@ -1334,6 +1334,7 @@
         );
         return;
       }
+        playRewardedAd(() => {
       if (state.lastDailyAt > 0 && now - state.lastDailyAt > dayMs * 2) {
         state.streak = 1;
       } else {
@@ -1342,7 +1343,7 @@
       state.lastDailyAt = now;
       addBalance(0.001);
       showToast(state.lang === "ar" ? "تم استلام المكافأة اليومية +0.001 TON!" : "Daily reward +0.001 TON claimed!");
-    }
+      });}
 
     function upgradeDrill() {
       if (state.drillLv >= 10) {
