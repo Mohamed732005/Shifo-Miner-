@@ -1293,7 +1293,7 @@
       }
       playRewardedAd(() => {
         const amount = Number(mined.toFixed(6));
-        state.cycleStartAt = null; //Date.now();
+        state.cycleStartAt = Date.now(); // null; //Date.now();
         addBalance(amount);
         showToast(
           state.lang === "ar"
