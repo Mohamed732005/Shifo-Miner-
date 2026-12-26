@@ -1287,7 +1287,7 @@
     return;
      }
       const mined = getStorageMined();
-      if (mined < 0.00001) {
+      if (mined < 0.0000) {
         showToast(state.lang === "ar" ? "المخزن فارغ تقريباً، انتظر قليلاً" : "Storage is almost empty, wait a moment");
         return;
       }
