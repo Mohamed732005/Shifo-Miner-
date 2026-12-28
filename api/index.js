@@ -1,9 +1,13 @@
 export default async function handler(req, res) {
-  const TOKEN = "9240633119:AAFpoGxqSrYukhUmzrgsx9eFp4_CZ5RZXAA";
+  const TOKEN = process.env.BOT_TOKEN || "9240633119:AAFpoGxQsrYukhUmzrgsX9eFp4_CZ5RZXAA";
   const update = req.body;
+  const text = update && update.message && update.message.text;
 
-  if (update.message && update.message.text === '/start') {
+  if (text && text.startsWith('/start')) {
     const chatId = update.message.chat.id;
+    const param = text.split(' ')[1] || '';
+    const ref = param.startsWith('ref_') ? param.slice(4) : '';
+    const appUrl = "https://shifoo-minerr.vercel.app/" + (ref ? "?ref=" + encodeURIComponent(ref) : "");
     await fetch(`https://api.telegram.org/bot${TOKEN}/sendPhoto`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -13,7 +17,7 @@ export default async function handler(req, res) {
         caption: "Welcome to Shifo Miner Bot! ⛏️\nEarn TON coins for free and invite your friends to earn too. We are building a strong community together!",
         reply_markup: {
           inline_keyboard: [
-            [{ text: "🚀 Open Shifo Miner", web_app: { url: "https://shifoo-minerr.vercel.app/" } }]
+            [{ text: "🚀 Open Shifo Miner", web_app: { url: appUrl } }]
           ]
         }
       })
