@@ -1253,6 +1253,23 @@
     }
 
     function playRewardedAd(onSuccess) {
+      const today = new Date().toDateString();
+if (state.adsDate !== today) {
+  state.adsDate = today;
+  state.adsToday = 0;
+}
+if ((state.adsToday || 0) >= 30) {
+  showToast(state.lang === "ar" ? "وصلت لحد 30 إعلان النهاردة" : "Daily limit of 30 ads reached");
+  return;
+}
+const waitMs = 30000 - (Date.now() - (state.lastAdAt || 0));
+if (waitMs > 0) {
+  showToast(state.lang === "ar" ? "استنى " + Math.ceil(waitMs / 1000) + " ثانية" : "Wait " + Math.ceil(waitMs / 1000) + "s");
+  return;
+}
+state.adsToday = (state.adsToday || 0) + 1;
+state.lastAdAt = Date.now();
+saveState();
       if (window.Adsgram && ADSGRAM_BLOCK_ID && ADSGRAM_BLOCK_ID !== "YOUR") {
         if (!adController) {
           adController = window.Adsgram.init({ blockId: ADSGRAM_BLOCK_ID });
