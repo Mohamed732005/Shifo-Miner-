@@ -8,6 +8,7 @@ async function redis(...args) {
     body: JSON.stringify(args.map(String))
   });
   const d = await r.json();
+  if (d.error) throw new Error(d.error);
   return d.result;
 }
 
@@ -16,7 +17,7 @@ module.exports = async (req, res) => {
   res.setHeader("Access-Control-Allow-Headers", "Content-Type");
   if (req.method === "OPTIONS") return res.status(200).end();
   try {
-    let { action, userId, ref, amount } = req.body || {};
+    let { action, userId, ref, amount } = { ...(req.query || {}), ...(req.body || {}) };
     if (!action && req.url.includes("register")) action = "register";
     if (!action && req.url.includes("/ad")) action = "ad";
     const me = String(userId || "").trim();
@@ -35,7 +36,7 @@ module.exports = async (req, res) => {
       const referrer = await redis("GET", "ref:" + me);
       if (referrer && ads === 3) {
         await redis("SADD", "friends:" + referrer, me);
-        await redis("INCRBYFLOAT", "pending:" + referrer, "0.01");
+        await redis("INCRBYFLOAT", "pending:" + referrer, "0.002");
       }
       if (referrer && ads >= 3) {
         const cut = (Number(amount) || 0) * 0.10;
