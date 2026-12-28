@@ -1697,6 +1697,46 @@ saveState();
 
     renderAll();
     setInterval(renderAll, 1000);
+  </script><script>
+(function(){
+  function uid(){
+    try{ return String(window.Telegram.WebApp.initDataUnsafe.user.id); }catch(e){}
+    return (typeof state!=="undefined" && state.userId) ? String(state.userId) : "";
+  }
+  function refId(){
+    var q=new URLSearchParams(location.search).get("ref");
+    if(q) return q;
+    try{
+      var p=window.Telegram.WebApp.initDataUnsafe.start_param||"";
+      return p.indexOf("ref_")===0 ? p.slice(4) : p;
+    }catch(e){ return ""; }
+  }
+  var lastAds=null;
+  function sync(){
+    if(typeof state==="undefined") return;
+    var id=uid(); if(!id) return;
+    if(lastAds===null){
+      lastAds=state.adsWatched||0;
+      fetch("/api/register",{method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({userId:id,ref:refId()})})
+      .then(function(r){return r.json();})
+      .then(function(d){
+        if(d && typeof d.friendsCount!=="undefined"){
+          state.friendsCount=d.friendsCount;
+          state.refEarned=d.refEarned||0;
+          saveState(); renderAll();
+        }
+      }).catch(function(){});
+      return;
+    }
+    if((state.adsWatched||0)>lastAds){
+      lastAds=state.adsWatched;
+      fetch("/api/ad",{method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({userId:id})}).catch(function(){});
+    }
+  }
+  setInterval(sync,2000);
+})();
   </script>
 </body>
 </html>
