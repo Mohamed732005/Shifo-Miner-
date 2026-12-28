@@ -1723,7 +1723,21 @@ saveState();
       .then(function(d){
         if(d && typeof d.friendsCount!=="undefined"){
           state.friendsCount=d.friendsCount;
-          state.refEarned=d.refEarned||0;
+          state.refEarned=d.refEarned||0;var box=document.getElementById("friendsListBox");
+var nf=document.getElementById("noFriendsTxt");
+if(box&&Array.isArray(d.friendsList)){
+box.innerHTML="";
+d.friendsList.forEach(function(f){
+var row=document.createElement("div");
+row.style.cssText="display:flex;justify-content:space-between;padding:10px 4px;border-bottom:1px solid rgba(255,255,255,.08)";
+var nm=document.createElement("span");
+nm.textContent="👤 "+(f.name||f.id);
+var st=document.createElement("span");
+st.textContent=f.active?(state.lang==="ar"?"✅ نشط":"✅ Active"):(state.lang==="ar"?"⏳ لسه":"⏳ Pending");
+row.appendChild(nm);row.appendChild(st);box.appendChild(row);
+});
+if(nf)nf.style.display=d.friendsList.length?"none":"";
+}
           saveState(); renderAll();
         }
       }).catch(function(){});
