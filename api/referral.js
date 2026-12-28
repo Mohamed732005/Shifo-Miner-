@@ -16,14 +16,18 @@ module.exports = async (req, res) => {
   res.setHeader("Access-Control-Allow-Headers", "Content-Type");
   if (req.method === "OPTIONS") return res.status(200).end();
   try {
-    const { action, userId, ref, amount } = req.body || {};
+    let { action, userId, ref, amount } = req.body || {};
+    if (!action && req.url.includes("register")) action = "register";
+    if (!action && req.url.includes("/ad")) action = "ad";
     const me = String(userId || "").trim();
     if (!me) return res.json({ ok: false, error: "no user" });
 
     if (action === "register") {
       const r = String(ref || "").trim();
       if (r && r !== me) await redis("SET", "ref:" + me, r, "NX");
-      return res.json({ ok: true });
+      const friends = Number(await redis("SCARD", "friends:" + me)) || 0;
+      const pending = Number(await redis("GET", "pending:" + me)) || 0;
+      return res.json({ ok: true, friendsCount: friends, refEarned: pending });
     }
 
     if (action === "ad") {
