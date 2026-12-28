@@ -36,7 +36,7 @@ module.exports = async (req, res) => {
       const referrer = await redis("GET", "ref:" + me);
       if (referrer && ads === 3) {
         await redis("SADD", "friends:" + referrer, me);
-        await redis("INCRBYFLOAT", "pending:" + referrer, "0.002");
+        await redis("INCRBYFLOAT", "pending:" + referrer, "0.01");
       }
       if (referrer && ads >= 3) {
         const cut = (Number(amount) || 0) * 0.10;
