@@ -1268,14 +1268,13 @@ if (waitMs > 0) {
   return;
 }
 state.adsToday = (state.adsToday || 0) + 1;
-state.lastAdAt = Date.now();
 saveState();
       if (window.Adsgram && ADSGRAM_BLOCK_ID && ADSGRAM_BLOCK_ID !== "YOUR") {
         if (!adController) {
           adController = window.Adsgram.init({ blockId: ADSGRAM_BLOCK_ID });
         }
         adController.show().then(() => {
-          state.adsWatched += 1;
+         state.lastAdAt = Date.now(); state.adsWatched += 1;
           saveState();
           onSuccess();
         }).catch((result) => {
