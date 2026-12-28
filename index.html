@@ -1208,7 +1208,7 @@
 
     function adminAddFriend() {
       state.friendsCount += 1;
-      state.refEarned = Number((state.refEarned + 0.002).toFixed(6));
+      state.refEarned = Number((state.refEarned + 0.01).toFixed(6));
       saveState();
       renderAll();
       showToast(state.lang === "ar" ? "تمت إضافة صديق نشط" : "Added 1 active friend");
