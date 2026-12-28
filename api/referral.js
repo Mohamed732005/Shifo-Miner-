@@ -25,10 +25,17 @@ module.exports = async (req, res) => {
 
     if (action === "register") {
       const r = String(ref || "").trim();
-      if (r && r !== me) await redis("SET", "ref:" + me, r, "NX");
-      const friends = Number(await redis("SCARD", "friends:" + me)) || 0;
+            if (r && r !== me) {
+        const added = await redis("SET", "ref:" + me, r, "NX");
+        if (added) await redis("SADD", "invited:" + r, me);
+      }
+      const invited = (await redis("SMEMBERS", "invited:" + me)) || [];
+      const active = (await redis("SMEMBERS", "friends:" + me)) || [];
       const pending = Number(await redis("GET", "pending:" + me)) || 0;
-      return res.json({ ok: true, friendsCount: friends, refEarned: pending });
+      const activeIds = active.map(String);
+      const friendsList = [...new Set([...invited, ...active].map(String))]
+        .map(id => ({ id, active: activeIds.includes(id) }));
+      return res.json({ ok: true, friendsCount: active.length, refEarned: pending, friendsList });
     }
 
     if (action === "ad") {
