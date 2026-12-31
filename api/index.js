@@ -7,13 +7,13 @@ export default async function handler(req, res) {
     const chatId = update.message.chat.id;
     const param = text.split(' ')[1] || '';
     const ref = param.startsWith('ref_') ? param.slice(4) : '';
-    const appUrl = "https://shifominer.vercel.app/" + (ref ? "?ref=" + encodeURIComponent(ref) : "");
+    const appUrl = "https://shifominerr.vercel.app/" + (ref ? "?ref=" + encodeURIComponent(ref) : "");
     await fetch(`https://api.telegram.org/bot${TOKEN}/sendPhoto`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         chat_id: chatId,
-        photo: "https://shifominer.vercel.app/shifo_welcome.png",
+        photo: "https://shifominerr.vercel.app/shifo_welcome.png",
         caption: "Welcome to Shifo Miner Bot! ⛏️\nEarn TON coins for free and invite your friends to earn too. We are building a strong community together!",
         reply_markup: {
           inline_keyboard: [
