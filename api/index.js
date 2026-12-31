@@ -8,7 +8,7 @@ export default async function handler(req, res) {
     const param = text.split(' ')[1] || '';
     const ref = param.startsWith('ref_') ? param.slice(4) : '';
     const appUrl = "https://shifominerr.vercel.app/" + (ref ? "?ref=" + encodeURIComponent(ref) : "");
-    await fetch(`https://api.telegram.org/bot${TOKEN}/sendPhoto`, {
+    const r = await fetch(`https://api.telegram.org/bot${TOKEN}/sendPhoto`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -21,7 +21,7 @@ export default async function handler(req, res) {
           ]
         }
       })
-    });
+    });console.log(await r.text());
   }
   res.status(200).send('OK');
 }
