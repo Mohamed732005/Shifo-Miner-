@@ -1577,7 +1577,7 @@ saveState();
 
       document.getElementById("uBadge").textContent = getAvatarLetter(state.userName);
       document.getElementById("uName").textContent = state.userName;
-      document.getElementById("uMeta").innerHTML = `${t.metaPrefix}<span id="topDrillLv">${state.drillLv}</span>`;
+      document.getElementById("uMeta").innerHTML = `${t.metaPrefix.split("•")[0]}<span id="topDrillLv" style="display:none">${state.drillLv}</span>`;
       document.getElementById("topBal").textContent = state.balance.toFixed(5);
       document.getElementById("walletBalVal").textContent = state.balance.toFixed(6);
 
