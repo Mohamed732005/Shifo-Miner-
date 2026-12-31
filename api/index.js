@@ -1,5 +1,5 @@
 export default async function handler(req, res) {
-  const TOKEN = process.env.BOT_TOKEN || "9240633119:AAFpoGxQsrYukhUmzrgsX9eFp4_CZ5RZXAA";
+  const TOKEN = process.env.BOT_TOKEN || "9240633119:9240633119:AAEe3ptK1Sy_OH6BDq_0os4_Q95k6-xUacM";
   const update = req.body;
   const text = update && update.message && update.message.text;
 
