@@ -13,7 +13,7 @@ export default async function handler(req, res) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         chat_id: chatId,
-        photo: "https://shifominerr.vercel.app/shifo_welcome.png",
+        photo: "https://shifominerr.vercel.app/IMG_20261219_235441_865.jpg",
         caption: "Welcome to Shifo Miner Bot! ⛏️\nEarn TON coins for free and invite your friends to earn too. We are building a strong community together!",
         reply_markup: {
           inline_keyboard: [
